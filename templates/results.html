@@ -1,0 +1,532 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Results - Symptom Prescriber</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #E8F5E9 0%, #E3F2FD 100%);
+            min-height: 100vh;
+            color: #2C3E50;
+            line-height: 1.6;
+        }
+        
+        .header {
+            background: white;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+            padding: 25px 0;
+            text-align: center;
+        }
+        
+        .header h1 {
+            font-size: 36px;
+            color: #4A90E2;
+            margin-bottom: 8px;
+        }
+        
+        .header p {
+            color: #7F8C8D;
+            font-size: 16px;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 40px 20px;
+        }
+        
+        .back-link {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            color: #4A90E2;
+            text-decoration: none;
+            font-weight: 600;
+            margin-bottom: 25px;
+            transition: color 0.3s;
+        }
+        
+        .back-link:hover {
+            color: #357ABD;
+        }
+        
+        .summary-card {
+            background: white;
+            border-radius: 16px;
+            padding: 25px;
+            margin-bottom: 30px;
+            box-shadow: 0 6px 16px rgba(0,0,0,0.08);
+        }
+        
+        .summary-card h2 {
+            color: #4A90E2;
+            margin-bottom: 15px;
+        }
+        
+        .symptoms-entered {
+            background: #E3F2FD;
+            padding: 15px;
+            border-radius: 10px;
+            border-left: 4px solid #4A90E2;
+        }
+        
+        .symptoms-entered strong {
+            color: #357ABD;
+        }
+        
+        .results-grid {
+            display: grid;
+            gap: 25px;
+            margin-bottom: 40px;
+        }
+        
+        .result-card {
+            background: white;
+            border-radius: 16px;
+            padding: 30px;
+            box-shadow: 0 6px 16px rgba(0,0,0,0.08);
+            transition: transform 0.3s, box-shadow 0.3s;
+        }
+        
+        .result-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 24px rgba(0,0,0,0.12);
+        }
+        
+        .result-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 15px;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+        
+        .result-header h3 {
+            color: #2C3E50;
+            font-size: 24px;
+            flex: 1;
+        }
+        
+        .badge {
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-size: 13px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        
+        .badge-mild {
+            background: #D5F5E3;
+            color: #27AE60;
+        }
+        
+        .badge-moderate {
+            background: #FCF3CF;
+            color: #F39C12;
+        }
+        
+        .badge-severe {
+            background: #FADBD8;
+            color: #E74C3C;
+        }
+        
+        .badge-critical {
+            background: #E74C3C;
+            color: white;
+        }
+        
+        .common-name {
+            color: #7F8C8D;
+            font-size: 15px;
+            margin-bottom: 12px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+        
+        .description {
+            background: #F8F9FA;
+            padding: 12px;
+            border-radius: 8px;
+            margin-bottom: 15px;
+            color: #5A6C7D;
+            font-style: italic;
+        }
+        
+        .confidence-section {
+            margin-bottom: 20px;
+        }
+        
+        .confidence-bar {
+            width: 100%;
+            height: 12px;
+            background: #E0E6ED;
+            border-radius: 6px;
+            overflow: hidden;
+            margin: 10px 0;
+        }
+        
+        .confidence-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #2ECC71 0%, #27AE60 100%);
+            transition: width 0.8s ease;
+            border-radius: 6px;
+        }
+        
+        .confidence-text {
+            font-size: 14px;
+            color: #27AE60;
+            font-weight: 600;
+        }
+        
+        .drug-section {
+            background: linear-gradient(135deg, #E8F5E9 0%, #E3F2FD 100%);
+            padding: 20px;
+            border-radius: 12px;
+            margin-top: 20px;
+        }
+        
+        .drug-section h4 {
+            color: #4A90E2;
+            margin-bottom: 12px;
+            font-size: 18px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .drug-name {
+            font-size: 20px;
+            font-weight: 600;
+            color: #2C3E50;
+            margin-bottom: 8px;
+        }
+        
+        .drug-detail {
+            display: flex;
+            align-items: flex-start;
+            gap: 8px;
+            margin: 8px 0;
+            color: #5A6C7D;
+        }
+        
+        .drug-detail strong {
+            color: #2C3E50;
+            min-width: 100px;
+        }
+        
+        .advice-box {
+            background: #FFF9E6;
+            border-left: 4px solid #F39C12;
+            padding: 15px;
+            border-radius: 8px;
+            margin-top: 15px;
+        }
+        
+        .advice-box strong {
+            color: #E67E22;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+        
+        .emergency-banner {
+            background: #E74C3C;
+            color: white;
+            padding: 10px;
+            margin: -30px -30px 20px -30px;
+            border-radius: 16px 16px 0 0;
+            font-weight: 600;
+            text-align: center;
+        }
+        
+        .chart-container {
+            background: white;
+            border-radius: 16px;
+            padding: 35px;
+            box-shadow: 0 6px 16px rgba(0,0,0,0.08);
+            margin-bottom: 30px;
+        }
+        
+        .chart-container h3 {
+            color: #4A90E2;
+            margin-bottom: 25px;
+            text-align: center;
+            font-size: 22px;
+        }
+        
+        .no-results {
+            text-align: center;
+            padding: 60px 30px;
+            background: white;
+            border-radius: 16px;
+            box-shadow: 0 6px 16px rgba(0,0,0,0.08);
+        }
+        
+        .no-results p {
+            font-size: 18px;
+            color: #7F8C8D;
+            margin-top: 15px;
+        }
+        
+        .btn-new-search {
+            display: inline-block;
+            padding: 15px 40px;
+            font-size: 18px;
+            font-weight: 600;
+            text-decoration: none;
+            border-radius: 10px;
+            border: none;
+            cursor: pointer;
+            transition: all 0.3s;
+            background: linear-gradient(135deg, #4A90E2 0%, #357ABD 100%);
+            color: white;
+            text-align: center;
+        }
+        
+        .btn-new-search:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(74, 144, 226, 0.4);
+        }
+        
+        .footer {
+            background: white;
+            padding: 25px 0;
+            text-align: center;
+            color: #7F8C8D;
+            border-top: 1px solid #E0E6ED;
+            margin-top: 60px;
+        }
+        
+        .emergency-alert-modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0,0,0,0.8);
+            z-index: 9999;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .alert-content {
+            background: white;
+            padding: 40px;
+            border-radius: 20px;
+            max-width: 500px;
+            text-align: center;
+            animation: shake 0.5s;
+        }
+        
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            10%, 30%, 50%, 70%, 90% { transform: translateX(-10px); }
+            20%, 40%, 60%, 80% { transform: translateX(10px); }
+        }
+    </style>
+</head>
+<body>
+    <header class="header">
+        <h1>💊 Symptom Prescriber</h1>
+        <p>Your Analysis Results</p>
+    </header>
+    
+    {% if results and results[0].emergency %}
+    <!-- Emergency Alert Pop-up -->
+    <div class="emergency-alert-modal" id="emergencyAlert">
+        <div class="alert-content">
+            <div style="font-size: 80px; margin-bottom: 20px;">🚨</div>
+            <h2 style="color: #E74C3C; font-size: 28px; margin-bottom: 15px;">MEDICAL EMERGENCY DETECTED!</h2>
+            <p style="font-size: 18px; margin-bottom: 20px; color: #2C3E50;">
+                Your symptoms may indicate a serious medical condition requiring <strong>immediate attention</strong>.
+            </p>
+            <div style="background: #FADBD8; padding: 20px; border-radius: 10px; margin-bottom: 20px;">
+                <p style="font-size: 20px; font-weight: 600; color: #C0392B;">
+                    {{ results[0].advice }}
+                </p>
+            </div>
+            <p style="font-size: 16px; color: #7F8C8D; margin-bottom: 20px;">
+                Please contact emergency services or visit the nearest hospital immediately.
+            </p>
+            <button onclick="document.getElementById('emergencyAlert').style.display='none'" style="background: #E74C3C; color: white; border: none; padding: 15px 30px; border-radius: 10px; font-size: 16px; cursor: pointer; font-weight: 600;">
+                I Understand - View Results
+            </button>
+        </div>
+    </div>
+    {% endif %}
+    
+    <div class="container">
+        <a href="/" class="back-link">← Back to Home</a>
+        
+        <div class="summary-card">
+            <h2>Analysis Complete</h2>
+            <div class="symptoms-entered">
+                <strong>📝 Symptoms analyzed:</strong> {{ symptoms }}
+            </div>
+        </div>
+        
+        {% if results %}
+        <div class="results-grid">
+            {% for result in results %}
+            <div class="result-card" style="{% if result.emergency %}border: 3px solid #E74C3C;{% endif %}">
+                {% if result.emergency %}
+                <div class="emergency-banner">
+                    🚨 REQUIRES IMMEDIATE MEDICAL ATTENTION
+                </div>
+                {% endif %}
+                
+                <div class="result-header">
+                    <h3>{{ result.condition }}</h3>
+                    <span class="badge badge-{{ result.severity|lower }}">{{ result.severity }}</span>
+                </div>
+                
+                <p class="common-name">
+                    <span>🏥 Also known as:</span>
+                    <strong>{{ result.common_name }}</strong>
+                </p>
+                
+                <div class="description">
+                    {{ result.description }}
+                </div>
+                
+                <div class="confidence-section">
+                    <div class="confidence-bar">
+                        <div class="confidence-fill" style="width: {{ result.confidence }}%"></div>
+                    </div>
+                    <p class="confidence-text">✓ {{ result.confidence }}% symptom match</p>
+                </div>
+                
+                <div class="drug-section">
+                    <h4>💊 Recommended Medication</h4>
+                    <p class="drug-name">{{ result.drug }}</p>
+                    
+                    <div class="drug-detail">
+                        <strong>📋 Dosage:</strong>
+                        <span>{{ result.dosage }}</span>
+                    </div>
+                    
+                    <div class="drug-detail">
+                        <strong>📌 Instructions:</strong>
+                        <span>{{ result.instructions }}</span>
+                    </div>
+                    
+                    <div class="advice-box" style="{% if result.emergency %}background: #FADBD8; border-color: #E74C3C;{% endif %}">
+                        <strong style="{% if result.emergency %}color: #C0392B;{% endif %}">
+                            {% if result.emergency %}🚨{% else %}⚕️{% endif %} When to see a doctor:
+                        </strong>
+                        <p style="margin-top: 8px;">{{ result.advice }}</p>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        
+        <div class="chart-container">
+            <h3>📊 Symptom Match Distribution</h3>
+            <canvas id="resultsChart"></canvas>
+        </div>
+        
+        <script>
+        const ctx = document.getElementById('resultsChart');
+        new Chart(ctx, {
+            type: 'bar',
+            data: {
+                labels: {{ results|map(attribute='condition')|list|tojson }},
+                datasets: [{
+                    label: 'Match Confidence (%)',
+                    data: {{ results|map(attribute='confidence')|list|tojson }},
+                    backgroundColor: [
+                        'rgba(74, 144, 226, 0.8)',
+                        'rgba(46, 204, 113, 0.8)',
+                        'rgba(243, 156, 18, 0.8)',
+                        'rgba(231, 76, 60, 0.8)',
+                        'rgba(155, 89, 182, 0.8)'
+                    ],
+                    borderColor: [
+                        'rgba(74, 144, 226, 1)',
+                        'rgba(46, 204, 113, 1)',
+                        'rgba(243, 156, 18, 1)',
+                        'rgba(231, 76, 60, 1)',
+                        'rgba(155, 89, 182, 1)'
+                    ],
+                    borderWidth: 2,
+                    borderRadius: 10
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: true,
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        max: 100,
+                        ticks: {
+                            callback: function(value) {
+                                return value + '%';
+                            }
+                        },
+                        grid: {
+                            color: 'rgba(0, 0, 0, 0.05)'
+                        }
+                    },
+                    x: {
+                        grid: {
+                            display: false
+                        }
+                    }
+                },
+                plugins: {
+                    legend: {
+                        display: false
+                    },
+                    tooltip: {
+                        backgroundColor: 'rgba(0, 0, 0, 0.8)',
+                        padding: 12,
+                        titleFont: {
+                            size: 14
+                        },
+                        bodyFont: {
+                            size: 13
+                        },
+                        callbacks: {
+                            label: function(context) {
+                                return 'Confidence: ' + context.parsed.y + '%';
+                            }
+                        }
+                    }
+                }
+            }
+        });
+        </script>
+        
+        {% else %}
+        <div class="no-results">
+            <span style="font-size: 64px;">🔍</span>
+            <p>❌ No matching conditions found for your symptoms.</p>
+            <p style="margin-top: 15px; color: #4A90E2;">Try using different symptoms or be more specific about what you're experiencing.</p>
+        </div>
+        {% endif %}
+        
+        <div style="text-align: center;">
+            <a href="/" class="btn-new-search">🔄 New Symptom Analysis</a>
+        </div>
+    </div>
+    
+    <footer class="footer">
+        <p>&copy; 2025 Symptom Prescriber | For Educational Purposes Only | Built with Flask & SQLAlchemy</p>
+    </footer>
+</body>
+</html>

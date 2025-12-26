@@ -1,0 +1,305 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Symptom Prescriber - Home</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #E8F5E9 0%, #E3F2FD 100%);
+            min-height: 100vh;
+            color: #2C3E50;
+            line-height: 1.6;
+        }
+        
+        .header {
+            background: white;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+            padding: 25px 0;
+            text-align: center;
+        }
+        
+        .header h1 {
+            font-size: 36px;
+            color: #4A90E2;
+            margin-bottom: 8px;
+        }
+        
+        .header p {
+            color: #7F8C8D;
+            font-size: 16px;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 40px 20px;
+        }
+        
+        .disclaimer {
+            background: #FFF9E6;
+            border-left: 5px solid #F39C12;
+            padding: 20px;
+            margin-bottom: 30px;
+            border-radius: 8px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+        }
+        
+        .disclaimer strong {
+            color: #E67E22;
+        }
+        
+        .main-card {
+            background: white;
+            border-radius: 16px;
+            padding: 40px;
+            box-shadow: 0 8px 24px rgba(0,0,0,0.1);
+            margin-bottom: 40px;
+        }
+        
+        .main-card h2 {
+            color: #4A90E2;
+            font-size: 28px;
+            margin-bottom: 10px;
+        }
+        
+        .subtitle {
+            color: #7F8C8D;
+            margin-bottom: 30px;
+            font-size: 16px;
+        }
+        
+        .suggestions {
+            background: #E3F2FD;
+            border-radius: 10px;
+            padding: 20px;
+            margin-bottom: 25px;
+        }
+        
+        .suggestions h3 {
+            color: #1976D2;
+            font-size: 18px;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .suggestion-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 10px;
+        }
+        
+        .suggestion-btn {
+            background: white;
+            border: 2px solid #4A90E2;
+            color: #4A90E2;
+            padding: 10px 15px;
+            border-radius: 20px;
+            cursor: pointer;
+            font-size: 14px;
+            transition: all 0.3s;
+            text-align: center;
+        }
+        
+        .suggestion-btn:hover {
+            background: #4A90E2;
+            color: white;
+            transform: translateY(-2px);
+        }
+        
+        .form-group {
+            margin-bottom: 25px;
+        }
+        
+        .form-group label {
+            display: block;
+            font-weight: 600;
+            margin-bottom: 10px;
+            color: #2C3E50;
+            font-size: 16px;
+        }
+        
+        .form-group textarea {
+            width: 100%;
+            padding: 15px;
+            border: 2px solid #E0E6ED;
+            border-radius: 10px;
+            font-size: 16px;
+            font-family: inherit;
+            resize: vertical;
+            transition: border-color 0.3s;
+        }
+        
+        .form-group textarea:focus {
+            outline: none;
+            border-color: #4A90E2;
+            box-shadow: 0 0 0 3px rgba(74, 144, 226, 0.1);
+        }
+        
+        .help-text {
+            font-size: 14px;
+            color: #7F8C8D;
+            margin-top: 8px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+        
+        .btn {
+            display: inline-block;
+            padding: 15px 40px;
+            font-size: 18px;
+            font-weight: 600;
+            text-decoration: none;
+            border-radius: 10px;
+            border: none;
+            cursor: pointer;
+            transition: all 0.3s;
+            background: linear-gradient(135deg, #4A90E2 0%, #357ABD 100%);
+            color: white;
+            width: 100%;
+        }
+        
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(74, 144, 226, 0.4);
+        }
+        
+        .btn:active {
+            transform: translateY(0);
+        }
+        
+        .features {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 25px;
+            margin-top: 30px;
+        }
+        
+        .feature-card {
+            background: white;
+            padding: 35px;
+            border-radius: 16px;
+            text-align: center;
+            box-shadow: 0 6px 16px rgba(0,0,0,0.08);
+            transition: transform 0.3s, box-shadow 0.3s;
+        }
+        
+        .feature-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 24px rgba(0,0,0,0.12);
+        }
+        
+        .feature-icon {
+            font-size: 56px;
+            display: block;
+            margin-bottom: 20px;
+        }
+        
+        .feature-card h3 {
+            color: #4A90E2;
+            margin-bottom: 12px;
+            font-size: 20px;
+        }
+        
+        .feature-card p {
+            color: #7F8C8D;
+            font-size: 15px;
+        }
+        
+        .footer {
+            background: white;
+            padding: 25px 0;
+            text-align: center;
+            color: #7F8C8D;
+            border-top: 1px solid #E0E6ED;
+            margin-top: 60px;
+        }
+    </style>
+</head>
+<body>
+    <header class="header">
+        <h1>💊 Symptom Prescriber</h1>
+        <p>AI-Powered Drug Recommendations for Better Health</p>
+    </header>
+    
+    <div class="container">
+        <div class="disclaimer">
+            ⚠️ <strong>Medical Disclaimer:</strong> This tool is for educational purposes only and should not replace professional medical advice. Always consult a healthcare professional before taking any medication.
+        </div>
+        
+        <div class="main-card">
+            <h2>Enter Your Symptoms</h2>
+            <p class="subtitle">Describe what you're experiencing, and we'll suggest possible conditions and medications</p>
+            
+            <div class="suggestions">
+                <h3>💡 Quick Suggestions - Click to try:</h3>
+                <div class="suggestion-grid">
+                    <button class="suggestion-btn" onclick="fillSymptoms('fever, dry cough, loss of taste, fatigue')">COVID-19 Symptoms</button>
+                    <button class="suggestion-btn" onclick="fillSymptoms('chest pain, shortness of breath, sweating')">Heart Attack</button>
+                    <button class="suggestion-btn" onclick="fillSymptoms('sudden weakness, slurred speech, confusion')">Stroke Symptoms</button>
+                    <button class="suggestion-btn" onclick="fillSymptoms('fever, cough, sore throat, body aches')">Flu Symptoms</button>
+                    <button class="suggestion-btn" onclick="fillSymptoms('runny nose, sneezing, congestion')">Cold Symptoms</button>
+                    <button class="suggestion-btn" onclick="fillSymptoms('throbbing headache, nausea, sensitivity to light')">Migraine</button>
+                </div>
+            </div>
+            
+            <form action="/analyze" method="POST">
+                <div class="form-group">
+                    <label for="symptoms">What symptoms are you experiencing?</label>
+                    <textarea 
+                        id="symptoms" 
+                        name="symptoms" 
+                        rows="6" 
+                        placeholder="Example: fever, cough, headache, sore throat, body aches"
+                        required
+                    ></textarea>
+                    <p class="help-text">
+                        💡 <span>Tip: Separate symptoms with commas or new lines. Be as specific as possible for better results.</span>
+                    </p>
+                </div>
+                
+                <button type="submit" class="btn">🔍 Analyze Symptoms</button>
+            </form>
+        </div>
+        
+        <div class="features">
+            <div class="feature-card">
+                <span class="feature-icon">🤖</span>
+                <h3>AI-Powered Analysis</h3>
+                <p>Advanced machine learning models trained on extensive clinical data for accurate predictions</p>
+            </div>
+            <div class="feature-card">
+                <span class="feature-icon">💊</span>
+                <h3>Drug Recommendations</h3>
+                <p>Evidence-based medication suggestions with proper dosages and clear instructions</p>
+            </div>
+            <div class="feature-card">
+                <span class="feature-icon">🚨</span>
+                <h3>Emergency Alerts</h3>
+                <p>Instant alerts for critical conditions requiring immediate medical attention</p>
+            </div>
+        </div>
+    </div>
+    
+    <footer class="footer">
+        <p>&copy; 2025 Symptom Prescriber | For Educational Purposes Only | Built with Flask & SQLAlchemy</p>
+    </footer>
+    
+    <script>
+        function fillSymptoms(text) {
+            document.getElementById('symptoms').value = text;
+            document.getElementById('symptoms').focus();
+        }
+    </script>
+</body>
+</html>
